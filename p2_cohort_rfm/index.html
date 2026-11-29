@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cohorts, RFM segments &amp;amp; a sized win-back plan — Yashika Bhatia</title>
+<meta name="description" content="Do acquired customers come back? Whom should CRM target first, and what is a win-back campaign worth?">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#16181b;--fg:#f2f3f5;--surface:#1f2125;--surface2:#26292e;--muted:#a9adb4;--border:#2f3237;--pos:#4fc98a;--neg:#ff7a6b;--acc:#ff5a2b;--blue:#5b8fd6;--dot:#6b6f76}
+:root[data-theme=light]{--bg:#f7f4ef;--fg:#1c1e22;--surface:#fffdf9;--surface2:#f1ede6;--muted:#6f747c;--border:#e4ded5;--pos:#1f8a55;--neg:#c8402e;--acc:#e0441a;--blue:#2f6bb0;--dot:#bdb6ac}
+*{box-sizing:border-box;margin:0;padding:0}html,body{overflow-x:clip}body{background:var(--bg);color:var(--fg);font:15px/1.6 "Plus Jakarta Sans",system-ui,sans-serif}
+a{color:inherit}.page{max-width:76rem;margin:0 auto;padding:28px 24px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top a{font-size:14px;color:var(--muted);text-decoration:none}.top a:hover{color:var(--fg)}
+#theme{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--fg);cursor:pointer;margin-left:10px}
+.kick{font:600 11px/1.4 "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);margin-top:30px}
+h1{font-size:clamp(30px,4.6vw,50px);letter-spacing:-.035em;line-height:1.06;margin:12px 0 12px}h1 em{font-style:normal;color:var(--acc)}
+.lead{color:var(--muted);max-width:48rem;font-size:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px}
+.card h3{font-size:16px;letter-spacing:-.01em}.card .sub{font-size:13px;color:var(--muted);margin:2px 0 12px}
+.mono{font-family:"JetBrains Mono",monospace}
+svg text{fill:var(--muted);font:11px "Plus Jakarta Sans",sans-serif}
+#tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font-size:12px;line-height:1.45;padding:8px 10px;border-radius:10px;opacity:0;transition:opacity .1s;z-index:9;max-width:260px}
+.chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700}.yes{background:color-mix(in srgb,var(--pos) 20%,transparent);color:var(--pos)}.no{background:color-mix(in srgb,var(--neg) 16%,transparent);color:var(--neg)}
+.btn{display:inline-block;text-align:center;border:1px solid var(--border);border-radius:12px;padding:10px 16px;font:600 13px/1 inherit;cursor:pointer;background:transparent;color:var(--fg);text-decoration:none}
+.btn:hover{border-color:var(--acc)}.btn.solid{background:var(--acc);border-color:var(--acc);color:#fff}
+.note{font-size:12px;color:var(--muted)}
+
+.crumb{font:600 11px/1.4 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:26px}.crumb a{text-decoration:none}.crumb b{color:var(--acc)}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;margin-top:8px;align-items:start}@media(max-width:900px){.hero{grid-template-columns:1fr;gap:20px}}
+.meta{display:grid;grid-template-columns:90px 1fr;gap:10px 16px;font-size:13px;margin-top:16px}.meta dt{font:600 10.5px/1.6 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.meta dd{color:var(--fg)}
+.boxes{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:0;margin-top:34px;border:1px solid var(--border);border-radius:18px;overflow:hidden}@media(max-width:800px){.boxes{grid-template-columns:1fr}}
+.boxes>div{padding:20px;background:var(--surface);border-right:1px solid var(--border)}.boxes>div:last-child{border:0;background:var(--blue);color:#fff}
+.boxes span{display:block;font:600 10.5px/1.4 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}.boxes>div:last-child span{color:rgba(255,255,255,.75)}
+.boxes p{font-size:14px;color:var(--muted)}.boxes>div:last-child p{color:rgba(255,255,255,.88)}.boxes b.big{display:block;font-size:40px;letter-spacing:-.03em;line-height:1.1;margin-bottom:6px;color:#fff}
+.try{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;padding:14px 18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);font-size:14px;color:var(--muted)}.try b{color:var(--fg)}
+.body{display:grid;grid-template-columns:170px 1fr;gap:36px;margin-top:56px}@media(max-width:900px){.body{grid-template-columns:1fr}.toc{display:none}}
+.toc{position:sticky;top:20px;align-self:start;font-size:13px;border-left:1px solid var(--border);padding-left:14px}.toc a{display:block;color:var(--muted);text-decoration:none;margin:8px 0}.toc a:hover{color:var(--fg)}
+section{margin-bottom:56px}.sn{font:600 11px/1 "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.sn b{color:var(--acc);margin-right:10px}
+h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.025em;margin:10px 0 18px}h2 em{font-style:normal;color:var(--acc)}
+figure{margin:0 0 30px}figure .card{padding:18px 18px 10px}figure h4{font-size:15px;letter-spacing:-.01em}figure .sub{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+figcaption{font-size:13px;color:var(--muted);margin-top:10px;max-width:52rem}figcaption b{color:var(--fg)}figcaption .fig{font:600 10.5px/1 "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--muted);display:block;margin-bottom:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:4px 0}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+ol.steps{list-style:none;counter-reset:s}ol.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:8px;padding:12px 0;border-top:1px solid var(--border);color:var(--muted)}ol.steps li::before{content:counter(s,decimal-leading-zero);font:600 11px/1.9 "JetBrains Mono",monospace;color:var(--acc)}ol.steps li b{color:var(--fg)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:32px}@media(max-width:700px){.cols{grid-template-columns:1fr}}
+.heat{display:grid;grid-template-columns:54px repeat(5,1fr);gap:4px;font-size:12px;margin-top:6px}.heat div{border-radius:6px;padding:8px 4px;text-align:center;line-height:1.3}.heat .h{color:var(--muted);background:none;font-size:11px;align-self:center}.heat small{display:block;font-size:10px;opacity:.85}
+.end{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+
+.found{list-style:none;display:grid;gap:10px;margin:6px 0 30px}.found li{padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--muted)}.found li b{color:var(--fg)}
+figure img{display:block;width:100%;height:auto;border-radius:10px;background:#fff}
+.boxes b.big{font-size:34px}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:40px}.pn a{display:block;padding:16px 18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);text-decoration:none}.pn a span{display:block;font:600 10.5px/1.4 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.pn a b{font-size:16px}.pn a.r{text-align:right}
+@media(max-width:640px){.pn{grid-template-columns:1fr}}
+</style><script>(function(){var t='dark';try{t=localStorage.getItem('theme')||'dark'}catch(e){}document.documentElement.dataset.theme=t})()</script></head>
+<body><div class="page">
+<div class="top"><a href="../index.html#p2_cohort_rfm">← Back to portfolio</a><span><a href="https://github.com/yashbh18/analytics-portfolio/tree/main/p2_cohort_rfm">Code ↗</a><button id="theme" aria-label="Toggle theme">☀</button></span></div>
+<p class="crumb"><a href="../index.html#projects">Projects</a> / <b>Cohorts &amp; RFM</b> / Full study</p>
+<div class="hero">
+ <div><h1>Cohorts, RFM segments &amp; a sized win-back plan</h1><p class="lead">Do acquired customers come back? Whom should CRM target first, and what is a win-back campaign worth?</p></div>
+ <dl class="meta"><dt>Data</dt><dd>Public Olist data: 93K unique customers and R$15.4M revenue.</dd><dt>Type</dt><dd>Retention · SQL</dd><dt>Methods</dt><dd>Cohort retention matrix · MIN() OVER · NTILE RFM scoring · CASE segmentation · CRM targeting · what-if sizing</dd><dt>Code</dt><dd><a href="https://github.com/yashbh18/analytics-portfolio/tree/main/p2_cohort_rfm">github.com/yashbh18/analytics-portfolio ↗</a></dd></dl>
+</div>
+<div class="boxes">
+ <div><span>Business question</span><p>Do acquired customers come back? Whom should CRM target first, and what is a win-back campaign worth?</p></div>
+ <div><span>Impact</span><p>Reactivating 5% of at-risk high-value customers once ≈ R$309K (+2.0% revenue); 10% ≈ R$618K.</p></div>
+ <div><span>Repeat rate</span><b class="big">3.0%</b><p>At-risk high-value: 22% of customers · 40% of revenue · 5% win-back: ≈ R$309K</p></div>
+</div>
+
+<div class="body"><nav class="toc"><a href="#results">Results</a><a href="#how">How I did it</a><a href="#limits">Limits</a><a href="#next">Next steps</a></nav><div><section id="results"><p class="sn"><b>01</b>Results</p><h2>What the data <em>said.</em></h2><ul class="found"><li>Only <b>3.0% of customers buy again</b>; repeat buyers bring 5.6% of revenue.</li><li>54% of second orders happen within 90 days.</li><li><b>At-risk high-value customers: 22% of the base, 40% of revenue</b>, averaging R$298.</li><li>Home, decor and bed/bath first purchases repeat 3× more than electronics.</li></ul><figure><div class="card"><img src="charts/rfm_segments.png" alt="RFM segments: share of customers vs revenue" loading="lazy"></div><figcaption><span class="fig">FIG. 1</span><b>RFM segments: share of customers vs revenue.</b></figcaption></figure><figure><div class="card"><img src="charts/cohort_retention.png" alt="Monthly cohort retention" loading="lazy"></div><figcaption><span class="fig">FIG. 2</span><b>Monthly cohort retention.</b></figcaption></figure></section><section id="how"><p class="sn"><b>02</b>How I did it</p><h2>From raw data to a <em>decision.</em></h2><ol class="steps"><li><span>Built a customer-orders view with each customer's order sequence and cohort month.</span></li><li><span>Measured repeat rate and time to second order; built a monthly cohort retention matrix.</span></li><li><span>Scored every customer on Recency and Monetary quintiles (NTILE) plus a repeat flag, mapped to 6 named segments.</span></li><li><span>Ranked first-purchase categories by repeat rate and sized a win-back campaign at 3%, 5% and 10%.</span></li></ol></section><section id="limits"><p class="sn"><b>03</b>What could make this wrong</p><h2>The limits, <em>said plainly.</em></h2><ol class="steps"><li><span>Olist is a public sample of one Brazilian marketplace from 2016–2018; patterns may not carry over to other businesses or years.</span></li></ol></section><section id="next"><p class="sn"><b>04</b>What I would do next</p><h2>Next <em>steps.</em></h2><ol class="steps"><li><span>Day 60–90 win-back flow with a hold-out group.</span></li><li><span>A second-order nudge inside 30 days for new high-value buyers.</span></li><li><span>Use home and decor as acquisition categories.</span></li></ol><div class="end"><a class="btn solid" href="https://github.com/yashbh18/analytics-portfolio/tree/main/p2_cohort_rfm">See the code on GitHub ↗</a><a class="btn" href="../index.html#projects">All projects</a></div><div class="pn"><a href="../p1_delivery_rca/index.html"><span>← Previous</span><b>Late deliveries RCA</b></a><a class="r" href="../p3_revenue_deepdive/index.html"><span>Next →</span><b>Revenue deep-dive</b></a></div></section></div></div>
+</div>
+<script>var tbt=document.getElementById('theme');function ic(){tbt.textContent=document.documentElement.dataset.theme==='light'?'☾':'☀'}ic();tbt.onclick=function(){var r=document.documentElement;r.dataset.theme=r.dataset.theme==='light'?'dark':'light';ic();try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}};</script>
+</body></html>
