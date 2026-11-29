@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mobile-game A/B test: should the first gate move from level 30 to 40? — Yashika Bhatia</title>
+<meta name="description" content="Cookie Cats makes players wait (or pay) at a gate. Moving the first gate later should keep players happier, but does it actually keep more of them playing a week later?">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#16181b;--fg:#f2f3f5;--surface:#1f2125;--surface2:#26292e;--muted:#a9adb4;--border:#2f3237;--pos:#4fc98a;--neg:#ff7a6b;--acc:#ff5a2b;--blue:#5b8fd6;--dot:#6b6f76}
+:root[data-theme=light]{--bg:#f7f4ef;--fg:#1c1e22;--surface:#fffdf9;--surface2:#f1ede6;--muted:#6f747c;--border:#e4ded5;--pos:#1f8a55;--neg:#c8402e;--acc:#e0441a;--blue:#2f6bb0;--dot:#bdb6ac}
+*{box-sizing:border-box;margin:0;padding:0}html,body{overflow-x:clip}body{background:var(--bg);color:var(--fg);font:15px/1.6 "Plus Jakarta Sans",system-ui,sans-serif}
+a{color:inherit}.page{max-width:76rem;margin:0 auto;padding:28px 24px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top a{font-size:14px;color:var(--muted);text-decoration:none}.top a:hover{color:var(--fg)}
+#theme{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--fg);cursor:pointer;margin-left:10px}
+.kick{font:600 11px/1.4 "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);margin-top:30px}
+h1{font-size:clamp(30px,4.6vw,50px);letter-spacing:-.035em;line-height:1.06;margin:12px 0 12px}h1 em{font-style:normal;color:var(--acc)}
+.lead{color:var(--muted);max-width:48rem;font-size:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px}
+.card h3{font-size:16px;letter-spacing:-.01em}.card .sub{font-size:13px;color:var(--muted);margin:2px 0 12px}
+.mono{font-family:"JetBrains Mono",monospace}
+svg text{fill:var(--muted);font:11px "Plus Jakarta Sans",sans-serif}
+#tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font-size:12px;line-height:1.45;padding:8px 10px;border-radius:10px;opacity:0;transition:opacity .1s;z-index:9;max-width:260px}
+.chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700}.yes{background:color-mix(in srgb,var(--pos) 20%,transparent);color:var(--pos)}.no{background:color-mix(in srgb,var(--neg) 16%,transparent);color:var(--neg)}
+.btn{display:inline-block;text-align:center;border:1px solid var(--border);border-radius:12px;padding:10px 16px;font:600 13px/1 inherit;cursor:pointer;background:transparent;color:var(--fg);text-decoration:none}
+.btn:hover{border-color:var(--acc)}.btn.solid{background:var(--acc);border-color:var(--acc);color:#fff}
+.note{font-size:12px;color:var(--muted)}
+
+.crumb{font:600 11px/1.4 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:26px}.crumb a{text-decoration:none}.crumb b{color:var(--acc)}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;margin-top:8px;align-items:start}@media(max-width:900px){.hero{grid-template-columns:1fr;gap:20px}}
+.meta{display:grid;grid-template-columns:90px 1fr;gap:10px 16px;font-size:13px;margin-top:16px}.meta dt{font:600 10.5px/1.6 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.meta dd{color:var(--fg)}
+.boxes{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:0;margin-top:34px;border:1px solid var(--border);border-radius:18px;overflow:hidden}@media(max-width:800px){.boxes{grid-template-columns:1fr}}
+.boxes>div{padding:20px;background:var(--surface);border-right:1px solid var(--border)}.boxes>div:last-child{border:0;background:var(--blue);color:#fff}
+.boxes span{display:block;font:600 10.5px/1.4 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}.boxes>div:last-child span{color:rgba(255,255,255,.75)}
+.boxes p{font-size:14px;color:var(--muted)}.boxes>div:last-child p{color:rgba(255,255,255,.88)}.boxes b.big{display:block;font-size:40px;letter-spacing:-.03em;line-height:1.1;margin-bottom:6px;color:#fff}
+.try{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;padding:14px 18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);font-size:14px;color:var(--muted)}.try b{color:var(--fg)}
+.body{display:grid;grid-template-columns:170px 1fr;gap:36px;margin-top:56px}@media(max-width:900px){.body{grid-template-columns:1fr}.toc{display:none}}
+.toc{position:sticky;top:20px;align-self:start;font-size:13px;border-left:1px solid var(--border);padding-left:14px}.toc a{display:block;color:var(--muted);text-decoration:none;margin:8px 0}.toc a:hover{color:var(--fg)}
+section{margin-bottom:56px}.sn{font:600 11px/1 "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.sn b{color:var(--acc);margin-right:10px}
+h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.025em;margin:10px 0 18px}h2 em{font-style:normal;color:var(--acc)}
+figure{margin:0 0 30px}figure .card{padding:18px 18px 10px}figure h4{font-size:15px;letter-spacing:-.01em}figure .sub{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+figcaption{font-size:13px;color:var(--muted);margin-top:10px;max-width:52rem}figcaption b{color:var(--fg)}figcaption .fig{font:600 10.5px/1 "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--muted);display:block;margin-bottom:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:4px 0}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+ol.steps{list-style:none;counter-reset:s}ol.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:8px;padding:12px 0;border-top:1px solid var(--border);color:var(--muted)}ol.steps li::before{content:counter(s,decimal-leading-zero);font:600 11px/1.9 "JetBrains Mono",monospace;color:var(--acc)}ol.steps li b{color:var(--fg)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:32px}@media(max-width:700px){.cols{grid-template-columns:1fr}}
+.heat{display:grid;grid-template-columns:54px repeat(5,1fr);gap:4px;font-size:12px;margin-top:6px}.heat div{border-radius:6px;padding:8px 4px;text-align:center;line-height:1.3}.heat .h{color:var(--muted);background:none;font-size:11px;align-self:center}.heat small{display:block;font-size:10px;opacity:.85}
+.end{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+
+.found{list-style:none;display:grid;gap:10px;margin:6px 0 30px}.found li{padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--muted)}.found li b{color:var(--fg)}
+figure img{display:block;width:100%;height:auto;border-radius:10px;background:#fff}
+.boxes b.big{font-size:34px}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:40px}.pn a{display:block;padding:16px 18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);text-decoration:none}.pn a span{display:block;font:600 10.5px/1.4 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.pn a b{font-size:16px}.pn a.r{text-align:right}
+@media(max-width:640px){.pn{grid-template-columns:1fr}}
+</style><script>(function(){var t='dark';try{t=localStorage.getItem('theme')||'dark'}catch(e){}document.documentElement.dataset.theme=t})()</script></head>
+<body><div class="page">
+<div class="top"><a href="../index.html#p9_cookie_cats_ab">← Back to portfolio</a><span><a href="https://github.com/yashbh18/analytics-portfolio/tree/main/p9_cookie_cats_ab">Code ↗</a><button id="theme" aria-label="Toggle theme">☀</button></span></div>
+<p class="crumb"><a href="../index.html#projects">Projects</a> / <b>Cookie Cats A/B test</b> / Full study</p>
+<div class="hero">
+ <div><h1>Mobile-game A/B test: should the first gate move from level 30 to 40?</h1><p class="lead">Cookie Cats makes players wait (or pay) at a gate. Moving the first gate later should keep players happier, but does it actually keep more of them playing a week later?</p></div>
+ <dl class="meta"><dt>Data</dt><dd>Public Cookie Cats A/B test: 90,189 players with test arm, game rounds played in the first 14 days, and whether they came back on day 1 and day 7.</dd><dt>Type</dt><dd>Real data · SQL</dd><dt>Methods</dt><dd>Public Cookie Cats test · 90,189 players · SRM check · outlier handling · z-tests · confidence intervals · segment read</dd><dt>Code</dt><dd><a href="https://github.com/yashbh18/analytics-portfolio/tree/main/p9_cookie_cats_ab">github.com/yashbh18/analytics-portfolio ↗</a></dd></dl>
+</div>
+<div class="boxes">
+ <div><span>Business question</span><p>New players were randomly given the first gate at level 30 (control) or level 40 (variant). Which version keeps more players coming back after 1 day and after 7 days?</p></div>
+ <div><span>Impact</span><p>A clear no-ship call: on 100,000 new installs the later gate would mean ~820 fewer players still active after a week, the users most likely to pay.</p></div>
+ <div><span>Day-7 retention</span><b class="big">19.0% → 18.2% (p = 0.002)</b><p>Split check: 49.6 / 50.4 · SRM p = 0.009 · Decision: Keep the gate at level 30</p></div>
+</div>
+
+<div class="body"><nav class="toc"><a href="#results">Results</a><a href="#how">How I did it</a><a href="#limits">Limits</a><a href="#next">Next steps</a></nav><div><section id="results"><p class="sn"><b>01</b>Results</p><h2>What the data <em>said.</em></h2><ul class="found"><li>Day-1 retention: 44.8% vs 44.2%, <b>not significant</b> (p = 0.07).</li><li>Day-7 retention: 19.0% vs 18.2%, a <b>−0.8 pp drop (−4.3% relative)</b>, CI −1.3 to −0.3 pp, p = 0.002.</li><li>The gap sits with players on <b>40–99 rounds: 32.9% vs 29.4%</b>; light and heavy players barely differ.</li><li>The split is slightly off 50/50 (<b>SRM p = 0.009</b>), so the result is read with caution, not ignored.</li></ul><figure><div class="card"><img src="charts/retention_by_arm.png" alt="Day-1 and day-7 retention by arm (95% CI)" loading="lazy"></div><figcaption><span class="fig">FIG. 1</span><b>Day-1 and day-7 retention by arm (95% CI).</b></figcaption></figure><figure><div class="card"><img src="charts/d7_by_engagement.png" alt="Day-7 retention by rounds played" loading="lazy"></div><figcaption><span class="fig">FIG. 2</span><b>Day-7 retention by rounds played.</b></figcaption></figure></section><section id="how"><p class="sn"><b>02</b>How I did it</p><h2>From raw data to a <em>decision.</em></h2><ol class="steps"><li><span><b>Checked the split first</b>: a chi-square sample-ratio-mismatch test on 44,700 vs 45,489 players.</span></li><li><span>Profiled the data in SQL: one player logged 49,854 rounds (dropped), and 4.4% never played a round.</span></li><li><span>Compared day-1 and day-7 retention with two-proportion <b>z-tests and 95% confidence intervals</b>.</span></li><li><span>Read the effect by engagement band to see where the later gate hurts.</span></li></ol></section><section id="limits"><p class="sn"><b>03</b>What could make this wrong</p><h2>The limits, <em>said plainly.</em></h2><ol class="steps"><li><span>Engagement bands use rounds played, which the test itself can affect: read them as descriptive.</span></li></ol></section><section id="next"><p class="sn"><b>04</b>What I would do next</p><h2>Next <em>steps.</em></h2><ol class="steps"><li><span>Keep the gate at level 30.</span></li><li><span>Fix the assignment bug behind the uneven split, then re-run before testing any new gate position.</span></li><li><span>Add revenue per player as a primary metric next time, not just retention.</span></li></ol><div class="end"><a class="btn solid" href="https://github.com/yashbh18/analytics-portfolio/tree/main/p9_cookie_cats_ab">See the code on GitHub ↗</a><a class="btn" href="../index.html#projects">All projects</a></div><div class="pn"><a href="../p8_telco_churn/index.html"><span>← Previous</span><b>Telecom churn</b></a><a class="r" href="../p6_upi_payments/index.html"><span>Next →</span><b>UPI payments</b></a></div></section></div></div>
+</div>
+<script>var tbt=document.getElementById('theme');function ic(){tbt.textContent=document.documentElement.dataset.theme==='light'?'☾':'☀'}ic();tbt.onclick=function(){var r=document.documentElement;r.dataset.theme=r.dataset.theme==='light'?'dark':'light';ic();try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}};</script>
+</body></html>
