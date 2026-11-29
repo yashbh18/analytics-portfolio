@@ -1,0 +1,160 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telecom churn: who will cancel, and who's worth saving? — Yashika Bhatia</title>
+<meta name="description" content="Churn case study on the IBM Telco sample: segmentation in SQL, a calibrated logistic regression, and an expected-profit targeting rule tested against the usual 50% cut-off.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#16181b;--fg:#f2f3f5;--surface:#1f2125;--surface2:#26292e;--muted:#a9adb4;--border:#2f3237;--pos:#4fc98a;--neg:#ff7a6b;--acc:#ff5a2b;--blue:#5b8fd6;--dot:#6b6f76}
+:root[data-theme=light]{--bg:#f7f4ef;--fg:#1c1e22;--surface:#fffdf9;--surface2:#f1ede6;--muted:#6f747c;--border:#e4ded5;--pos:#1f8a55;--neg:#c8402e;--acc:#e0441a;--blue:#2f6bb0;--dot:#bdb6ac}
+*{box-sizing:border-box;margin:0;padding:0}html,body{overflow-x:clip}body{background:var(--bg);color:var(--fg);font:15px/1.6 "Plus Jakarta Sans",system-ui,sans-serif}
+a{color:inherit}.page{max-width:76rem;margin:0 auto;padding:28px 24px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top a{font-size:14px;color:var(--muted);text-decoration:none}.top a:hover{color:var(--fg)}
+#theme{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--fg);cursor:pointer;margin-left:10px}
+.kick{font:600 11px/1.4 "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);margin-top:30px}
+h1{font-size:clamp(30px,4.6vw,50px);letter-spacing:-.035em;line-height:1.06;margin:12px 0 12px}h1 em{font-style:normal;color:var(--acc)}
+.lead{color:var(--muted);max-width:48rem;font-size:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px}
+.card h3{font-size:16px;letter-spacing:-.01em}.card .sub{font-size:13px;color:var(--muted);margin:2px 0 12px}
+.mono{font-family:"JetBrains Mono",monospace}
+svg text{fill:var(--muted);font:11px "Plus Jakarta Sans",sans-serif}
+#tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font-size:12px;line-height:1.45;padding:8px 10px;border-radius:10px;opacity:0;transition:opacity .1s;z-index:9;max-width:260px}
+.chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700}.yes{background:color-mix(in srgb,var(--pos) 20%,transparent);color:var(--pos)}.no{background:color-mix(in srgb,var(--neg) 16%,transparent);color:var(--neg)}
+.btn{display:inline-block;text-align:center;border:1px solid var(--border);border-radius:12px;padding:10px 16px;font:600 13px/1 inherit;cursor:pointer;background:transparent;color:var(--fg);text-decoration:none}
+.btn:hover{border-color:var(--acc)}.btn.solid{background:var(--acc);border-color:var(--acc);color:#fff}
+.note{font-size:12px;color:var(--muted)}
+
+.crumb{font:600 11px/1.4 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:26px}.crumb a{text-decoration:none}.crumb b{color:var(--acc)}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;margin-top:8px;align-items:start}@media(max-width:900px){.hero{grid-template-columns:1fr;gap:20px}}
+.meta{display:grid;grid-template-columns:90px 1fr;gap:10px 16px;font-size:13px;margin-top:16px}.meta dt{font:600 10.5px/1.6 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.meta dd{color:var(--fg)}
+.boxes{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:0;margin-top:34px;border:1px solid var(--border);border-radius:18px;overflow:hidden}@media(max-width:800px){.boxes{grid-template-columns:1fr}}
+.boxes>div{padding:20px;background:var(--surface);border-right:1px solid var(--border)}.boxes>div:last-child{border:0;background:var(--blue);color:#fff}
+.boxes span{display:block;font:600 10.5px/1.4 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}.boxes>div:last-child span{color:rgba(255,255,255,.75)}
+.boxes p{font-size:14px;color:var(--muted)}.boxes>div:last-child p{color:rgba(255,255,255,.88)}.boxes b.big{display:block;font-size:40px;letter-spacing:-.03em;line-height:1.1;margin-bottom:6px;color:#fff}
+.try{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;padding:14px 18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);font-size:14px;color:var(--muted)}.try b{color:var(--fg)}
+.body{display:grid;grid-template-columns:170px 1fr;gap:36px;margin-top:56px}@media(max-width:900px){.body{grid-template-columns:1fr}.toc{display:none}}
+.toc{position:sticky;top:20px;align-self:start;font-size:13px;border-left:1px solid var(--border);padding-left:14px}.toc a{display:block;color:var(--muted);text-decoration:none;margin:8px 0}.toc a:hover{color:var(--fg)}
+section{margin-bottom:56px}.sn{font:600 11px/1 "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.sn b{color:var(--acc);margin-right:10px}
+h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.025em;margin:10px 0 18px}h2 em{font-style:normal;color:var(--acc)}
+figure{margin:0 0 30px}figure .card{padding:18px 18px 10px}figure h4{font-size:15px;letter-spacing:-.01em}figure .sub{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+figcaption{font-size:13px;color:var(--muted);margin-top:10px;max-width:52rem}figcaption b{color:var(--fg)}figcaption .fig{font:600 10.5px/1 "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--muted);display:block;margin-bottom:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:4px 0}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+ol.steps{list-style:none;counter-reset:s}ol.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:8px;padding:12px 0;border-top:1px solid var(--border);color:var(--muted)}ol.steps li::before{content:counter(s,decimal-leading-zero);font:600 11px/1.9 "JetBrains Mono",monospace;color:var(--acc)}ol.steps li b{color:var(--fg)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:32px}@media(max-width:700px){.cols{grid-template-columns:1fr}}
+.heat{display:grid;grid-template-columns:54px repeat(5,1fr);gap:4px;font-size:12px;margin-top:6px}.heat div{border-radius:6px;padding:8px 4px;text-align:center;line-height:1.3}.heat .h{color:var(--muted);background:none;font-size:11px;align-self:center}.heat small{display:block;font-size:10px;opacity:.85}
+.end{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+</style><script>(function(){var t='dark';try{t=localStorage.getItem('theme')||'dark'}catch(e){}document.documentElement.dataset.theme=t})()</script></head>
+<body><div class="page">
+<div class="top"><a href="../index.html#p8_telco_churn">← Back to portfolio</a><span><a href="dashboard.html">Live dashboard ↗</a><button id="theme" aria-label="Toggle theme">☀</button></span></div>
+<p class="crumb"><a href="../index.html#projects">Projects</a> / <b>Telecom churn</b> / Customer analytics</p>
+<div class="hero">
+ <div><h1>Who is about to cancel, and who is <em>worth saving?</em></h1>
+ <p class="lead" id="intro">A retention offer is not free, so sending it to everyone a model flags is a waste. On IBM's 7,043-customer telecom sample, offering a $50 retention deal to everyone loses money, the usual "risk above 50%" rule earns some, and targeting only customers whose <b>expected profit</b> is positive earns the most, in every one of 30 cost and success-rate scenarios I tested.</p></div>
+ <dl class="meta">
+  <dt>Data</dt><dd>IBM's public Telco Customer Churn sample: 7,043 customers of a fictional telecom, one row each</dd>
+  <dt>Methods</dt><dd>SQL segmentation and scorecard, logistic regression with 5-fold out-of-fold scoring, calibration, bootstrap, scenario sweep</dd>
+  <dt>Tools</dt><dd>SQL (SQLite), JavaScript for the model, cross-validation and charts</dd>
+  <dt>Code</dt><dd><a href="https://github.com/yashbh18/analytics-portfolio/tree/main/p8_telco_churn">github.com/yashbh18/analytics-portfolio ↗</a></dd>
+ </dl>
+</div>
+<div class="boxes">
+ <div><span>Business question</span><p>A telecom loses 26.5% of its customers. Which ones should a paid retention offer go to?</p></div>
+ <div><span>Recommendation</span><p id="rec">Send the offer only where expected profit is positive: about 29% of customers, almost all on month-to-month contracts with bills above $70.</p></div>
+ <div><span>Estimated impact</span><b class="big" id="imp">+$79K</b><p id="impp">From one targeted campaign, against −$102K for offering it to everyone (simulated: $50 offer, keeps 30% of would-be leavers).</p></div>
+</div>
+<div class="try"><span><b>Try it:</b> change the offer's cost and keep rate, filter customers, and download who to contact.</span><a class="btn solid" href="dashboard.html">Open the live dashboard →</a></div>
+
+<div class="body">
+ <nav class="toc"><a href="#results">Results</a><a href="#how">How I did it</a><a href="#limits">Limits</a><a href="#learned">What I learned</a></nav>
+ <div>
+ <section id="results"><p class="sn"><b>01</b>Results</p><h2>New month-to-month customers are <em>the risk.</em></h2>
+  <figure><div class="card"><h4>Churn by contract and tenure</h4><p class="sub">Share of customers who left. 7,043 customers.</p><div class="legend" id="lg1"></div><svg id="f1" viewBox="0 0 640 300" width="100%"></svg></div>
+   <figcaption><span class="fig">FIG. 1</span><b>Contract type and tenure explain most of the churn.</b> <span id="c1"></span></figcaption></figure>
+
+  <figure><div class="two"><div class="card"><h4>Ranking: ROC curve</h4><p class="sub" id="aucs"></p><svg id="f2a" viewBox="0 0 300 260" width="100%"></svg></div>
+   <div class="card"><h4>Calibration: predicted vs actual</h4><p class="sub">Customers grouped into tenths by predicted risk.</p><svg id="f2b" viewBox="0 0 300 260" width="100%"></svg></div></div>
+   <figcaption><span class="fig">FIG. 2</span><b>The model ranks well and its probabilities are honest.</b> Every customer is scored by a model trained on the other four folds. When it says 30%, about 30% leave, which matters because the probabilities get multiplied by money in the next step.</figcaption></figure>
+
+  <figure><div class="card"><h4>Who's worth an offer depends on their bill, not just their risk</h4><p class="sub">Each dot is a customer. Blue: expected profit of a $50 offer is positive.</p><svg id="f3" viewBox="0 0 640 330" width="100%"></svg></div>
+   <figcaption><span class="fig">FIG. 3</span><b>A flat 50% cut-off ignores value.</b> The break-even curve falls as the bill rises: <span id="c3"></span></figcaption></figure>
+
+  <figure><div class="card"><h4>Profit of each targeting rule</h4><p class="sub">Scored against what customers actually did. $50 offer that keeps 30% of would-be leavers, 12 months at 50% margin.</p><svg id="f4" viewBox="0 0 640 220" width="100%"></svg></div>
+   <figcaption><span class="fig">FIG. 4</span><b>Expected profit beats the default 50% cut-off.</b> <span id="c4"></span></figcaption></figure>
+
+  <figure><div class="card"><h4>Expected-profit rule vs the 50% rule, across 30 scenarios</h4><p class="sub">Extra profit from targeting on expected profit, and the share of customers it targets.</p><div class="heat" id="f5"></div></div>
+   <figcaption><span class="fig">FIG. 5</span><b>It wins in every scenario.</b> When the offer is expensive or rarely works, the 50% rule loses money and the profit rule targets almost nobody; when it is cheap, the profit rule reaches many more customers than the cut-off would.</figcaption></figure>
+ </section>
+
+ <section id="how"><p class="sn"><b>02</b>How I did it</p><h2>From raw rows to a <em>decision.</em></h2>
+  <ol class="steps">
+   <li><span><b>Segmented churn in SQL</b>: contract, tenure, internet, payment and support; sized monthly revenue lost and the riskiest combined segment.</span></li>
+   <li><span><b>Built a quick SQL scorecard first</b> (smoothed log-odds points on a train half), which reached AUC 0.83 on the held-out half. Good enough to rank, but not calibrated enough to multiply by money.</span></li>
+   <li><span><b>Fitted a logistic regression</b> on 21 features with 5-fold cross-validation, keeping only out-of-fold predictions, then checked ranking (AUC) and calibration by decile.</span></li>
+   <li><span><b>Turned risk into a decision</b>: expected profit = risk × keep rate × 12 × bill × margin − offer cost, and compared four rules on what customers actually did.</span></li>
+   <li><span><b>Stress-tested it</b>: a 1,000-sample bootstrap for the gap between rules, and a sweep over 30 offer cost and keep-rate combinations.</span></li>
+   <li><span><b>Shipped a contact list</b>: the <a href="dashboard.html">live dashboard</a> ranks every customer with their two main risk reasons and exports a CSV.</span></li>
+  </ol></section>
+
+ <section id="limits"><p class="sn"><b>03</b>What could make this wrong</p><h2>The limits, <em>said plainly.</em></h2>
+  <ol class="steps"><li><span>It's sample data for a fictional company: realistic patterns, not a real business.</span></li><li><span>The offer's cost, keep rate, margin and 12-month value are assumptions; a real campaign should measure them with a hold-out group.</span></li><li><span>The data is a single snapshot, so it says who leaves, not when.</span></li></ol></section>
+
+ <section id="learned"><div class="cols">
+  <div><p class="sn"><b>04</b>What I learned</p><ol class="steps"><li><span>A good AUC is not a good decision; the cut-off has to come from the offer's economics, not from 50%.</span></li><li><span>Calibration matters as soon as probabilities are multiplied by money.</span></li><li><span>A simple, explainable model is easier to defend: every score comes with two plain-English reasons.</span></li></ol></div>
+  <div><p class="sn"><b>05</b>What I'd do next</p><ol class="steps"><li><span>Run the offer as an A/B test with a hold-out to measure the real keep rate.</span></li><li><span>Re-score active customers monthly and check the ranking holds on new data.</span></li><li><span>Model when customers leave (survival analysis) so offers land before the decision.</span></li><li><span>Replace the flat 12-month value with each customer's lifetime value.</span></li></ol></div>
+ </div>
+ <div class="end"><a class="btn solid" href="dashboard.html">Open the live dashboard</a><a class="btn" href="https://github.com/yashbh18/analytics-portfolio/tree/main/p8_telco_churn">See the code on GitHub ↗</a><a class="btn" href="../index.html#projects">All projects</a></div>
+ </section>
+ </div>
+</div>
+</div><div id="tip"></div>
+<script>
+var $=function(i){return document.getElementById(i)};
+function fmt(n){return Math.round(n).toLocaleString('en-US')}function usd(n){var a=Math.abs(n);return (n<0?'−':'+')+'$'+(a>=1e3?(a/1e3).toFixed(a>=1e5?0:1)+'K':fmt(a))}
+var COL=['var(--acc)','var(--blue)','var(--pos)'];
+function draw(R,S){
+ // fig1 grouped bars
+ var W=640,H=300,l=40,r=10,t=14,b=44,ng=R.TB.length,gw=(W-l-r)/ng,bw=gw*0.22,o='';
+ function Y(v){return H-b-v/60*(H-t-b)}
+ [0,20,40,60].forEach(function(v){o+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--border)"/><text x="'+(l-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v+'%</text>'});
+ R.TB.forEach(function(tb,g){R.CON.forEach(function(c,q){var v=R.ct[q][g][1],x=l+g*gw+gw*0.14+q*bw*1.08;o+='<rect x="'+x+'" y="'+Y(v)+'" width="'+bw+'" height="'+(Y(0)-Y(v))+'" rx="3" fill="'+COL[q]+'"/><text x="'+(x+bw/2)+'" y="'+(Y(v)-4)+'" text-anchor="middle" style="font-size:10px">'+Math.round(v)+'%</text>'});o+='<text x="'+(l+g*gw+gw/2)+'" y="'+(H-b+18)+'" text-anchor="middle">'+tb+'</text>'});
+ o+='<text x="'+((l+W-r)/2)+'" y="'+(H-6)+'" text-anchor="middle">How long the customer had been with the company</text>';$('f1').innerHTML=o;
+ $('lg1').innerHTML=R.CON.map(function(c,q){return '<span><i style="background:'+COL[q]+'"></i>'+c+'</span>'}).join('');
+ var m2mShare=Math.round(R.revLost[0]/R.revLostMonthly*100);
+ $('c1').textContent=Math.round(R.ct[0][0][1])+'% of month-to-month customers in their first 6 months left, against '+R.ct[2][4][1]+'% of two-year customers after 4 years. Month-to-month customers account for '+m2mShare+'% of the $'+fmt(R.revLostMonthly)+' monthly revenue lost to churn.';
+ // fig2 ROC from S
+ var pts=S.map(function(s){return [s[1],s[7]]}).sort(function(a,b){return b[0]-a[0]}),P=0,N=0;pts.forEach(function(p){p[1]?P++:N++});var tp=0,fp=0,roc=[[0,0]];pts.forEach(function(p,i){p[1]?tp++:fp++;if(i%20===0)roc.push([fp/N,tp/P])});roc.push([1,1]);
+ function sq(id,data,line,lab){var w=300,h=260,l=40,r=10,t=10,b=36,o='';function X(v){return l+v*(w-l-r)}function Yy(v){return h-b-v*(h-t-b)}
+  [0,.25,.5,.75,1].forEach(function(v){o+='<line x1="'+l+'" x2="'+(w-r)+'" y1="'+Yy(v)+'" y2="'+Yy(v)+'" stroke="var(--border)"/><text x="'+(l-6)+'" y="'+(Yy(v)+4)+'" text-anchor="end">'+v+'</text><text x="'+X(v)+'" y="'+(h-b+16)+'" text-anchor="middle">'+v+'</text>'});
+  o+='<line x1="'+X(0)+'" y1="'+Yy(0)+'" x2="'+X(1)+'" y2="'+Yy(1)+'" stroke="var(--muted)" stroke-dasharray="4 4" opacity=".6"/>';
+  o+='<polyline points="'+data.map(function(p){return X(p[0]).toFixed(1)+','+Yy(p[1]).toFixed(1)}).join(' ')+'" fill="none" stroke="var(--blue)" stroke-width="2.2"/>';
+  if(line)o+=data.map(function(p){return '<circle cx="'+X(p[0])+'" cy="'+Yy(p[1])+'" r="3.2" fill="var(--blue)"/>'}).join('');
+  o+='<text x="'+((l+w-r)/2)+'" y="'+(h-4)+'" text-anchor="middle">'+lab[0]+'</text><text transform="translate(11 '+((t+h-b)/2)+') rotate(-90)" text-anchor="middle">'+lab[1]+'</text>';$(id).innerHTML=o}
+ sq('f2a',roc,false,['Share of stayers wrongly flagged','Share of leavers caught']);sq('f2b',R.cal,true,['Predicted chance of leaving','Share who actually left']);
+ $('aucs').textContent='Logistic regression, out-of-fold AUC '+R.AUC.toFixed(2)+' (SQL scorecard: 0.83).';
+ // fig3 scatter
+ var D=R.DEF,k=D.s*D.months*D.mg,o3='',W3=640,H3=330,l3=46,r3=14,t3=12,b3=40,x0=15,x1=125;function X3(v){return l3+(v-x0)/(x1-x0)*(W3-l3-r3)}function Y3(v){return H3-b3-v*(H3-t3-b3)}
+ [0,.25,.5,.75,1].forEach(function(v){o3+='<line x1="'+l3+'" x2="'+(W3-r3)+'" y1="'+Y3(v)+'" y2="'+Y3(v)+'" stroke="var(--border)"/><text x="'+(l3-6)+'" y="'+(Y3(v)+4)+'" text-anchor="end">'+Math.round(v*100)+'%</text>'});
+ [20,40,60,80,100,120].forEach(function(v){o3+='<text x="'+X3(v)+'" y="'+(H3-b3+18)+'" text-anchor="middle">$'+v+'</text>'});
+ var g='',bl='';S.forEach(function(s){var ep=s[1]*k*s[2]-D.C,c='<circle cx="'+X3(s[2]).toFixed(1)+'" cy="'+Y3(s[1]).toFixed(1)+'" r="1.9"/>';if(ep>0)bl+=c;else g+=c});
+ o3+='<g fill="var(--dot)" opacity=".5">'+g+'</g><g fill="var(--blue)" opacity=".8">'+bl+'</g>';
+ var cp=[];for(var v=x0;v<=x1;v++){var yy=D.C/(k*v);if(yy<=1)cp.push(X3(v).toFixed(1)+','+Y3(yy).toFixed(1))}o3+='<polyline points="'+cp.join(' ')+'" fill="none" stroke="var(--fg)" stroke-width="1.6"/><line x1="'+l3+'" x2="'+(W3-r3)+'" y1="'+Y3(.5)+'" y2="'+Y3(.5)+'" stroke="var(--muted)" stroke-dasharray="5 4"/><text x="'+(W3-r3-4)+'" y="'+(Y3(.5)-6)+'" text-anchor="end">usual 50% cut-off</text>';
+ o3+='<text x="'+((l3+W3-r3)/2)+'" y="'+(H3-6)+'" text-anchor="middle">Monthly bill</text><text transform="translate(12 '+((t3+H3-b3)/2)+') rotate(-90)" text-anchor="middle">Predicted chance of leaving</text>';$('f3').innerHTML=o3;
+ function be(bill){return Math.round(D.C/(k*bill)*100)}
+ $('c3').textContent='a $100-a-month customer is worth the offer at '+be(100)+'% risk or more; a $40 customer needs '+be(40)+'%. '+fmt(R.tgt.n)+' customers ('+R.tgt.share+'%) clear it; '+R.tgt.m2m+'% of them are on month-to-month contracts and '+R.tgt.churn+'% of them really did leave.';
+ // fig4 policy bars
+ var P4=[['Offer to everyone',R.pol.all],['Risk above 50%',R.pol.p50],['Expected profit above zero',R.pol.ep],['Perfect hindsight (ceiling)',R.pol.hind]],mn=-120000,mx=180000,W4=640,l4=190,r4=110,o4='';function X4(v){return l4+(v-mn)/(mx-mn)*(W4-l4-r4)}
+ o4+='<line x1="'+X4(0)+'" x2="'+X4(0)+'" y1="4" y2="200" stroke="var(--muted)"/>';
+ P4.forEach(function(p,i){var y=12+i*50,v=p[1][0],x=Math.min(X4(0),X4(v)),w=Math.abs(X4(v)-X4(0)),c=i===2?'var(--blue)':i===3?'var(--surface2)':v<0?'var(--neg)':'color-mix(in srgb,var(--blue) 45%,var(--surface))';
+  o4+='<text x="'+(l4-10)+'" y="'+(y+20)+'" text-anchor="end" style="font-size:12px">'+p[0]+'</text><rect x="'+x+'" y="'+y+'" width="'+w+'" height="30" rx="4" fill="'+c+'" '+(i===3?'stroke="var(--border)"':'')+'/><text x="'+(v<0?x-6:x+w+6)+'" y="'+(y+20)+'" text-anchor="'+(v<0?'end':'start')+'" style="font-size:12px;font-weight:700;fill:var(--fg)">'+usd(v)+'</text><text x="'+(v<0?x-6:x+w+6)+'" y="'+(y+33)+'" text-anchor="'+(v<0?'end':'start')+'" style="font-size:10px">'+Math.round(p[1][1]/R.n*100)+'% targeted</text>'});
+ $('f4').innerHTML=o4;
+ var diff=R.pol.ep[0]-R.pol.p50[0];
+ $('c4').textContent='Targeting on expected profit earns '+usd(R.pol.ep[0])+' against '+usd(R.pol.p50[0])+' for the 50% rule: '+usd(diff).replace('+','')+' more (95% bootstrap interval $'+fmt(R.ci[0])+' to $'+fmt(R.ci[1])+'). Offering it to everyone loses '+usd(R.pol.all[0]).replace('−','')+'.';
+ // fig5 heat
+ var h5='<div class="h"></div>'+R.Ss.map(function(s){return '<div class="h">keeps '+Math.round(s*100)+'%</div>'}).join(''),mxg=0;R.grid.forEach(function(r){r.forEach(function(c){mxg=Math.max(mxg,c[0])})});
+ R.Cs.forEach(function(C,i){h5+='<div class="h">$'+C+' offer</div>';R.grid[i].forEach(function(c){var a=Math.max(.08,c[0]/mxg);h5+='<div style="background:color-mix(in srgb,var(--blue) '+Math.round(a*85)+'%,var(--surface));color:'+(a>.5?'#fff':'var(--fg)')+'"><b>'+usd(c[0])+'</b><small>targets '+c[1]+'%</small></div>'})});
+ $('f5').innerHTML=h5;
+ $('imp').textContent=usd(R.pol.ep[0]);$('impp').textContent='From one targeted campaign, against '+usd(R.pol.all[0])+' for offering it to everyone (simulated: $'+D.C+' offer that keeps '+Math.round(D.s*100)+'% of would-be leavers).';
+ $('rec').textContent='Send the offer only where expected profit is positive: '+R.tgt.share+'% of customers, '+R.tgt.m2m+'% of them on month-to-month contracts and '+R.tgt.bill70+'% paying $70+ a month; '+R.tgt.churn+'% of them did leave (against '+R.churnRate+'% overall).';
+}
+Promise.all([fetch('data/results.json').then(function(r){return r.json()}),fetch('data/scores.json').then(function(r){return r.json()})]).then(function(a){draw(a[0],a[1])});
+var tbt=$('theme');function ic(){tbt.textContent=document.documentElement.dataset.theme==='light'?'☾':'☀'}ic();tbt.onclick=function(){var r=document.documentElement;r.dataset.theme=r.dataset.theme==='light'?'dark':'light';ic();try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}};
+</script></body></html>
