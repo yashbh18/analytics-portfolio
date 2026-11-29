@@ -82,6 +82,10 @@ a.tile:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:co
 .stack>.cs{scroll-margin-top:90px}
 @media(max-width:1000px){.glance{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:620px){.glance{grid-template-columns:1fr}.tile{min-height:0}}
+/* mobile overflow fix */
+.sh h2{overflow-wrap:break-word}
+@media(max-width:600px){.sh h2{font-size:clamp(28px,8.4vw,38px)}}
+html,body{overflow-x:clip}
 /* bright gradient number tags + card accents */
 .stack>.cs:nth-child(6n+1){--tg:#ff5a1f;--tg2:#ffa41b;--tgt:#fff}.stack>.cs:nth-child(6n+2){--tg:#2f6bff;--tg2:#22c3ff;--tgt:#fff}.stack>.cs:nth-child(6n+3){--tg:#0fbf7a;--tg2:#8ee000;--tgt:#04261a}.stack>.cs:nth-child(6n+4){--tg:#7b3bff;--tg2:#e040fb;--tgt:#fff}.stack>.cs:nth-child(6n+5){--tg:#ff2e72;--tg2:#ff8a5c;--tgt:#fff}.stack>.cs:nth-child(6n+6){--tg:#ffb800;--tg2:#ffe14d;--tgt:#3a2500}
 .stack>.cs::before{content:"\25CF\00a0 Project " counter(cs, decimal-leading-zero);display:inline-flex;align-items:center;font:700 11px/1 "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;padding:8px 14px;border-radius:999px;color:var(--tgt,#fff);background:linear-gradient(120deg,var(--tg,var(--acc)),var(--tg2,var(--acc2)));border:0;box-shadow:0 8px 22px -8px var(--tg,var(--acc));margin-bottom:18px}
