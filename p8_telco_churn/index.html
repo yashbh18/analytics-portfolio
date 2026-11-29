@@ -122,7 +122,7 @@ function draw(R,S){
  $('c1').textContent=Math.round(R.ct[0][0][1])+'% of month-to-month customers in their first 6 months left, against '+R.ct[2][4][1]+'% of two-year customers after 4 years. Month-to-month customers account for '+m2mShare+'% of the $'+fmt(R.revLostMonthly)+' monthly revenue lost to churn.';
  // fig2 ROC from S
  var pts=S.map(function(s){return [s[1],s[7]]}).sort(function(a,b){return b[0]-a[0]}),P=0,N=0;pts.forEach(function(p){p[1]?P++:N++});var tp=0,fp=0,roc=[[0,0]];pts.forEach(function(p,i){p[1]?tp++:fp++;if(i%20===0)roc.push([fp/N,tp/P])});roc.push([1,1]);
- function sq(id,data,line,lab){var w=300,h=260,l=40,r=10,t=10,b=36,o='';function X(v){return l+v*(w-l-r)}function Yy(v){return h-b-v*(h-t-b)}
+ function sq(id,data,line,lab){var w=300,h=260,l=54,r=10,t=10,b=36,o='';function X(v){return l+v*(w-l-r)}function Yy(v){return h-b-v*(h-t-b)}
   [0,.25,.5,.75,1].forEach(function(v){o+='<line x1="'+l+'" x2="'+(w-r)+'" y1="'+Yy(v)+'" y2="'+Yy(v)+'" stroke="var(--border)"/><text x="'+(l-6)+'" y="'+(Yy(v)+4)+'" text-anchor="end">'+v+'</text><text x="'+X(v)+'" y="'+(h-b+16)+'" text-anchor="middle">'+v+'</text>'});
   o+='<line x1="'+X(0)+'" y1="'+Yy(0)+'" x2="'+X(1)+'" y2="'+Yy(1)+'" stroke="var(--muted)" stroke-dasharray="4 4" opacity=".6"/>';
   o+='<polyline points="'+data.map(function(p){return X(p[0]).toFixed(1)+','+Yy(p[1]).toFixed(1)}).join(' ')+'" fill="none" stroke="var(--blue)" stroke-width="2.2"/>';
