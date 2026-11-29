@@ -1,83 +1,166 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Who should we contact first? Retention targeting dashboard — Yashika Bhatia</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#16181b;--fg:#f2f3f5;--surface:#1f2125;--muted:#a9adb4;--border:#2f3237;--pos:#4fc98a;--neg:#ff7a6b;--acc:#ff5a2b}
-:root[data-theme=light]{--bg:#fff;--fg:#1c1e22;--surface:#f8f9fa;--muted:#6f747c;--border:#e6e8eb;--pos:#1f8a55;--neg:#c8402e;--acc:#e0441a}
-*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--fg);font:15px/1.55 "Plus Jakarta Sans",system-ui,sans-serif}
-.page{max-width:72rem;margin:0 auto;padding:28px 24px 60px}
+:root{--bg:#16181b;--fg:#f2f3f5;--surface:#1f2125;--surface2:#26292e;--muted:#a9adb4;--border:#2f3237;--pos:#4fc98a;--neg:#ff7a6b;--acc:#ff5a2b;--blue:#5b8fd6;--dot:#6b6f76}
+:root[data-theme=light]{--bg:#f7f4ef;--fg:#1c1e22;--surface:#fffdf9;--surface2:#f1ede6;--muted:#6f747c;--border:#e4ded5;--pos:#1f8a55;--neg:#c8402e;--acc:#e0441a;--blue:#2f6bb0;--dot:#b9b3aa}
+*{box-sizing:border-box;margin:0;padding:0}html,body{overflow-x:clip}body{background:var(--bg);color:var(--fg);font:15px/1.55 "Plus Jakarta Sans",system-ui,sans-serif}
+.page{max-width:76rem;margin:0 auto;padding:28px 24px 60px}
 a{color:inherit}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.top a{font-size:14px;color:var(--muted);text-decoration:none}#theme{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--fg);cursor:pointer}
-h1{font-size:clamp(28px,4.4vw,44px);letter-spacing:-.035em;line-height:1.08;margin:28px 0 10px}
-.lead{color:var(--muted);max-width:52rem}
-.grid{display:grid;grid-template-columns:320px 1fr;gap:22px;margin-top:28px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px}
-.card h3{font-size:15px;letter-spacing:-.01em;margin-bottom:12px}
-label{display:block;font-size:13px;color:var(--muted);margin-top:14px}label b{color:var(--fg);float:right}
+.top a{font-size:14px;color:var(--muted);text-decoration:none}#theme{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--fg);cursor:pointer;margin-left:10px}
+.kick{font:600 11px/1 "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);margin-top:30px}
+h1{font-size:clamp(28px,4.4vw,46px);letter-spacing:-.035em;line-height:1.08;margin:12px 0 10px}h1 em{font-style:normal;color:var(--acc)}
+.lead{color:var(--muted);max-width:50rem}
+.grid{display:grid;grid-template-columns:290px 1fr;gap:20px;margin-top:28px;align-items:start}@media(max-width:960px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px}
+.card h3{font-size:16px;letter-spacing:-.01em}.card .sub{font-size:13px;color:var(--muted);margin:2px 0 12px}
+.side h4{font:600 11px/1 "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:20px 0 10px}.side h4:first-child{margin-top:0}
+label{display:block;font-size:13px;color:var(--muted);margin-top:12px}label b{color:var(--fg);float:right}
 input[type=range]{width:100%;accent-color:var(--acc);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--border);background:var(--surface2);color:var(--muted);border-radius:999px;padding:5px 11px;font:600 12px/1.2 inherit;cursor:pointer;transition:all .15s}
+.chips button.on{background:color-mix(in srgb,var(--blue) 18%,transparent);border-color:color-mix(in srgb,var(--blue) 50%,transparent);color:var(--fg)}
+.chips.ch button.on{background:color-mix(in srgb,var(--acc) 18%,transparent);border-color:color-mix(in srgb,var(--acc) 55%,transparent)}
 .note{font-size:12px;color:var(--muted);margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}@media(max-width:700px){.kpis{grid-template-columns:repeat(2,1fr)}}
-.kpi{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px}.kpi b{display:block;font-size:24px;letter-spacing:-.03em}.kpi span{font-size:12px;color:var(--muted)}
-.pos{color:var(--pos)}.neg{color:var(--neg)}
-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}th,td{text-align:left;padding:8px 6px;border-top:1px solid var(--border)}th{color:var(--muted);font-weight:600;font-size:12px}
-td.r,th.r{text-align:right}.bar{height:8px;border-radius:4px;background:var(--pos)}.bar.n{background:var(--neg)}
-.chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700}.yes{background:color-mix(in srgb,var(--pos) 20%,transparent);color:var(--pos)}.no{background:color-mix(in srgb,var(--neg) 16%,transparent);color:var(--neg)}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}@media(max-width:900px){.row2{grid-template-columns:1fr}}
-.dec{display:flex;align-items:flex-end;gap:8px;height:160px;margin-top:10px;border-bottom:1px solid var(--border);padding-bottom:4px}
+.btn{display:block;width:100%;text-align:center;border:1px solid var(--border);border-radius:12px;padding:10px 14px;font:600 13px/1 inherit;cursor:pointer;background:transparent;color:var(--fg);margin-top:12px}
+.btn:hover{border-color:var(--acc)}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}}@media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px}
+.kpi span{display:block;font:600 10.5px/1.3 "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.kpi b{display:block;font-size:26px;letter-spacing:-.03em;margin-top:6px;line-height:1.1}.kpi small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.kpi.hi{background:color-mix(in srgb,var(--blue) 12%,var(--surface));border-color:color-mix(in srgb,var(--blue) 40%,var(--border))}.kpi.hi b{color:var(--blue)}
+.pos{color:var(--pos)!important}.neg{color:var(--neg)!important}
+.alert{display:none;margin-top:12px;border:1px solid color-mix(in srgb,var(--acc) 45%,var(--border));background:color-mix(in srgb,var(--acc) 9%,var(--surface));border-radius:14px;padding:12px 14px;font-size:14px}
+.alert.show{display:block}.alert button{border:0;background:none;color:var(--acc);font:700 14px inherit;cursor:pointer;text-decoration:underline;padding:0}
+.row{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;margin-top:16px}@media(max-width:1100px){.row{grid-template-columns:1fr}}
+svg text{fill:var(--muted);font:11px "Plus Jakarta Sans",sans-serif}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-top:6px}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+.hb{display:grid;grid-template-columns:118px 1fr 64px;gap:10px;align-items:center;font-size:13px;margin:7px 0}.hb .t{height:10px;border-radius:5px;background:var(--surface2);overflow:hidden}.hb .t i{display:block;height:100%;border-radius:5px;background:var(--blue)}.hb b{text-align:right;font-weight:600}
+.sec{font:600 11px/1 "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:18px 0 6px;padding-top:14px;border-top:1px solid var(--border)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px;min-width:640px}th,td{text-align:left;padding:9px 6px;border-top:1px solid var(--border)}th{color:var(--muted);font:600 10.5px/1.3 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+td.r,th.r{text-align:right}.chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700}.yes{background:color-mix(in srgb,var(--pos) 20%,transparent);color:var(--pos)}.no{background:color-mix(in srgb,var(--neg) 16%,transparent);color:var(--neg)}
+td b.p{color:var(--blue)}
+.thead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.thead .btn{width:auto;margin:0}
+.dec{display:flex;align-items:flex-end;gap:8px;height:150px;margin-top:14px;border-bottom:1px solid var(--border);padding-bottom:4px}
 .dec div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
-.dec i{display:block;width:100%;border-radius:6px 6px 0 0;background:var(--muted);opacity:.55}.dec div:first-child i{background:var(--acc);opacity:1}
-.btn{display:inline-block;border:1px solid var(--border);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;background:transparent;color:var(--fg);margin-top:12px}
-ul{padding-left:18px;color:var(--muted)}li{margin:6px 0}li b{color:var(--fg)}
+.dec i{display:block;width:100%;border-radius:6px 6px 0 0;background:var(--dot)}.dec div:first-child i{background:var(--acc)}
+ul{padding-left:18px;color:var(--muted)}li{margin:7px 0}li b{color:var(--fg)}
+#tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font-size:12px;line-height:1.4;padding:8px 10px;border-radius:10px;opacity:0;transition:opacity .1s;z-index:9;max-width:240px}
 </style><script>(function(){var t='dark';try{t=localStorage.getItem('theme')||'dark'}catch(e){}document.documentElement.dataset.theme=t})()</script></head>
 <body><div class="page">
-<div class="top"><a href="./../index.html#projects">← Back to portfolio</a><span><a href="https://github.com/yashbh18/analytics-portfolio/tree/main/p7_retention_targeting">SQL on GitHub ↗</a> <button id="theme" aria-label="Toggle theme">☀</button></span></div>
-<h1>Who should we contact first?</h1>
-<p class="lead">A retention-targeting tool built on a propensity scorecard I trained in SQL on real Olist marketplace data (snapshot Sep 2017) and checked on a later period (Mar 2018, 55,524 customers). Move the sliders to see which customer groups a win-back offer pays for, and which it doesn't.</p>
+<div class="top"><a href="./../index.html#p7_retention_targeting">← Back to portfolio</a><span><a href="https://github.com/yashbh18/analytics-portfolio/tree/main/p7_retention_targeting">SQL on GitHub ↗</a><button id="theme" aria-label="Toggle theme">☀</button></span></div>
+<p class="kick">Customer analytics · live dashboard</p>
+<h1>Who should we contact <em>first?</em></h1>
+<p class="lead">55,524 past buyers on the Olist marketplace, grouped into 18 segments and scored by a propensity scorecard I trained in SQL (snapshot Sep 2017) and checked on a later period (Mar 2018). Pick a channel, set how well the offer works, filter the segments, and the dashboard works out who is worth contacting and what the campaign should earn.</p>
+
 <div class="grid">
- <div class="card"><h3>Offer assumptions</h3>
-  <label>Cost per contacted customer <b id="vc"></b><input id="cost" type="range" min="0" max="20" step="0.1" value="0.5"></label>
-  <label>Uplift: extra buyers the offer creates <b id="vu"></b><input id="up" type="range" min="5" max="100" step="5" value="30"></label>
-  <label>Contribution margin on an order <b id="vm"></b><input id="mg" type="range" min="5" max="60" step="1" value="30"></label>
-  <p class="note">Uplift is relative: 30% means the offer turns 30% more of a group's likely buyers into buyers. Incremental profit = customers × score × uplift × AOV × margin − customers × cost. Use a hold-out group to measure real uplift before scaling.</p>
-  <button class="btn" id="dl">Download contact list (CSV)</button>
- </div>
+ <aside class="card side">
+  <h4>Channel</h4>
+  <div class="chips ch" id="chan"></div>
+  <label>Cost per contacted customer <b id="vc"></b><input id="cost" type="range" min="0" max="15" step="0.05" value="0.4" autocomplete="off"></label>
+  <label>Uplift: extra buyers the offer creates <b id="vu"></b><input id="up" type="range" min="5" max="100" step="5" value="30" autocomplete="off"></label>
+  <label>Contribution margin on an order <b id="vm"></b><input id="mg" type="range" min="5" max="60" step="1" value="30" autocomplete="off"></label>
+  <h4>Last order</h4><div class="chips" data-k="r"></div>
+  <h4>Orders so far</h4><div class="chips" data-k="f"></div>
+  <h4>Average spend</h4><div class="chips" data-k="s"></div>
+  <button class="btn" id="reset">Reset everything</button>
+  <p class="note">Uplift is relative: 30% means the offer turns 30% more of a segment's likely buyers into buyers. Profit per contact = score × uplift × AOV × margin − cost.</p>
+ </aside>
  <div>
   <div class="kpis">
-   <div class="kpi"><b id="k1"></b><span>Customers worth contacting</span></div>
-   <div class="kpi"><b id="k2"></b><span>Extra orders expected</span></div>
-   <div class="kpi"><b id="k3"></b><span>Extra revenue (R$)</span></div>
-   <div class="kpi"><b id="k4"></b><span>Expected profit (R$)</span></div>
+   <div class="kpi"><span>Customers</span><b id="k0"></b><small id="k0s"></small></div>
+   <div class="kpi"><span>Likely to buy again</span><b id="k1"></b><small id="k1s"></small></div>
+   <div class="kpi"><span>Repeat revenue at stake</span><b id="k2"></b><small>next 180 days, no offer</small></div>
+   <div class="kpi hi"><span>Worth an offer</span><b id="k3"></b><small id="k3s"></small></div>
+   <div class="kpi hi"><span>Expected profit</span><b id="k4"></b><small id="k4s"></small></div>
   </div>
-  <div class="card" style="margin-top:14px"><h3>Customer groups ranked by profit per contact</h3>
-   <table><thead><tr><th>Recency</th><th>Orders</th><th>Spend</th><th class="r">Customers</th><th class="r">Score</th><th class="r">Actual*</th><th class="r">AOV</th><th class="r">Break-even cost</th><th>Profit</th><th>Contact?</th></tr></thead><tbody id="tb"></tbody></table>
-   <p class="note">*Actual = share of the group that really bought again in the next 180 days (backtest). Break-even cost = the most you can spend per contact before the group loses money.</p>
+  <div class="alert" id="alert"></div>
+  <div class="row">
+   <div class="card"><h3>Which segments are worth an offer</h3><p class="sub">Each bubble is a segment, sized by customers. Above the dashed line, the offer pays for itself.</p>
+    <svg id="sc" viewBox="0 0 560 330" width="100%" role="img" aria-label="Repeat probability vs average order value by segment"></svg>
+    <div class="legend"><span><i style="background:var(--blue)"></i>Worth an offer</span><span><i style="background:var(--dot)"></i>Not worth it</span><span>- - break-even line</span></div>
+   </div>
+   <div class="card"><h3>What predicts a repeat</h3><p class="sub">Share who bought again within 180 days, by attribute (all customers).</p>
+    <div id="drv"></div>
+    <p class="sec">Repeat revenue at stake by last order</p><div id="rev"></div>
+   </div>
+  </div>
+  <div class="card" style="margin-top:16px"><div class="thead"><div><h3>Contact first</h3><p class="sub">Segments ranked by profit per contact at your settings.</p></div><button class="btn" id="dl">Download contact list (CSV)</button></div>
+   <div class="tw"><table><thead><tr><th>Last order</th><th>Orders</th><th>Spend</th><th class="r">Customers</th><th class="r">Score</th><th class="r">Actual*</th><th class="r">AOV</th><th class="r">Break-even</th><th class="r">Profit</th><th>Contact?</th></tr></thead><tbody id="tb"></tbody></table></div>
+   <p class="note">*Actual = share of the segment that really bought again in the next 180 days (backtest). Break-even = the most you can spend per contact before the segment loses money.</p>
   </div>
  </div>
 </div>
-<div class="row2">
- <div class="card"><h3>Out-of-time validation: actual repeat rate by score decile</h3><div class="dec" id="dec"></div>
-  <p class="note">AUC 0.573 · top decile repeats at 2.0× the average and holds 20% of all repeat buyers. Predicted and actual match in the top decile (2.34% vs 2.34%).</p></div>
+<div class="row" style="grid-template-columns:1fr 1fr">
+ <div class="card"><h3>Out-of-time check: actual repeat rate by score decile</h3><div class="dec" id="dec"></div>
+  <p class="note">AUC 0.573 · the top decile repeats at 2.0× the average and holds 20% of all repeat buyers; predicted and actual match there (2.34% vs 2.34%).</p></div>
  <div class="card"><h3>What this means</h3><ul>
-  <li><b>Repeat buying is rare and hard to predict</b> on this marketplace (1.2% in 180 days). I tried 3- and 5-feature scorecards; they overfit and validated worse, so the simplest recency × frequency model won.</li>
-  <li><b>The one strong signal is a previous repeat:</b> recent customers with 2+ orders (1.1% of the base) come back 5× more often than the rest.</li>
-  <li><b>Paid discounts don't pay here.</b> With default assumptions, the best group breaks even at about R$1.4 per contact, so only near-free channels (email, push, WhatsApp opt-ins) make money.</li>
-  <li><b>Next step:</b> run the offer on the top two groups with a 20% hold-out to measure true uplift before scaling.</li></ul></div>
+  <li><b>Repeat buying is rare</b> on this marketplace (1.2% in 180 days), so only cheap channels pay.</li>
+  <li><b>A previous repeat is the strongest signal:</b> recent 2+ order customers come back about 5× more often than one-time buyers.</li>
+  <li><b>Paid discounts don't pay here.</b> At 30% uplift and 30% margin the best segment breaks even at about R$1.4 per contact: email, push and WhatsApp opt-ins work, coupons don't.</li>
+  <li><b>Next step:</b> run the offer on the top segments with a 20% hold-out to measure true uplift before scaling.</li></ul></div>
 </div>
-<p class="note" style="margin-top:24px">Data: public Olist Brazilian e-commerce dataset. Scorecard, validation and AUC are computed in SQL; see GitHub for the queries.</p>
+<p class="note" style="margin-top:24px">Data: public Olist Brazilian e-commerce dataset. Scores are segment-level from a recency × frequency scorecard; scorecard, validation and AUC are computed in SQL (see GitHub). Offer economics depend on the assumptions you set.</p>
 </div>
+<div id="tip"></div>
 <script>
-var C=[{"r": "0-90d", "f": "2+ orders", "s": "R$250+", "n": 292, "p": 0.0696, "aov": 230.3, "a": 22}, {"r": "0-90d", "f": "2+ orders", "s": "R$100-250", "n": 290, "p": 0.0696, "aov": 85.3, "a": 13}, {"r": "0-90d", "f": "2+ orders", "s": "<R$100", "n": 50, "p": 0.0696, "aov": 40.9, "a": 1}, {"r": "91-180d", "f": "2+ orders", "s": "R$250+", "n": 204, "p": 0.0176, "aov": 226.2, "a": 11}, {"r": "91-180d", "f": "2+ orders", "s": "R$100-250", "n": 218, "p": 0.0176, "aov": 80.4, "a": 7}, {"r": "91-180d", "f": "2+ orders", "s": "<R$100", "n": 43, "p": 0.0176, "aov": 38.9, "a": 4}, {"r": "0-90d", "f": "1 order", "s": "R$250+", "n": 2308, "p": 0.0174, "aov": 482.5, "a": 26}, {"r": "0-90d", "f": "1 order", "s": "R$100-250", "n": 7196, "p": 0.0174, "aov": 155.2, "a": 105}, {"r": "0-90d", "f": "1 order", "s": "<R$100", "n": 8630, "p": 0.0174, "aov": 59.4, "a": 117}, {"r": "91-180d", "f": "1 order", "s": "R$250+", "n": 2162, "p": 0.0144, "aov": 528.5, "a": 17}, {"r": "91-180d", "f": "1 order", "s": "R$100-250", "n": 5609, "p": 0.0144, "aov": 154.7, "a": 61}, {"r": "91-180d", "f": "1 order", "s": "<R$100", "n": 7067, "p": 0.0144, "aov": 60.8, "a": 68}, {"r": "181d+", "f": "1 order", "s": "R$250+", "n": 2842, "p": 0.0112, "aov": 529.8, "a": 18}, {"r": "181d+", "f": "1 order", "s": "R$100-250", "n": 7917, "p": 0.0112, "aov": 154.7, "a": 77}, {"r": "181d+", "f": "1 order", "s": "<R$100", "n": 10170, "p": 0.0112, "aov": 60.0, "a": 96}, {"r": "181d+", "f": "2+ orders", "s": "R$250+", "n": 201, "p": 0.0075, "aov": 250.9, "a": 6}, {"r": "181d+", "f": "2+ orders", "s": "R$100-250", "n": 253, "p": 0.0075, "aov": 84.1, "a": 4}, {"r": "181d+", "f": "2+ orders", "s": "<R$100", "n": 72, "p": 0.0075, "aov": 36.5, "a": 0}],D=[[1.0, 2.34, 2.34], [2.0, 1.74, 1.37], [3.0, 1.74, 1.44], [4.0, 1.58, 0.68], [5.0, 1.44, 1.12], [6.0, 1.44, 1.01], [7.0, 1.16, 0.97], [8.0, 1.12, 1.19], [9.0, 1.12, 0.83], [10.0, 1.08, 0.81]];
+var C=[{"r":"0-90d","f":"2+ orders","s":"R$250+","n":292,"p":0.0696,"aov":230.3,"a":22},{"r":"0-90d","f":"2+ orders","s":"R$100-250","n":290,"p":0.0696,"aov":85.3,"a":13},{"r":"0-90d","f":"2+ orders","s":"<R$100","n":50,"p":0.0696,"aov":40.9,"a":1},{"r":"91-180d","f":"2+ orders","s":"R$250+","n":204,"p":0.0176,"aov":226.2,"a":11},{"r":"91-180d","f":"2+ orders","s":"R$100-250","n":218,"p":0.0176,"aov":80.4,"a":7},{"r":"91-180d","f":"2+ orders","s":"<R$100","n":43,"p":0.0176,"aov":38.9,"a":4},{"r":"0-90d","f":"1 order","s":"R$250+","n":2308,"p":0.0174,"aov":482.5,"a":26},{"r":"0-90d","f":"1 order","s":"R$100-250","n":7196,"p":0.0174,"aov":155.2,"a":105},{"r":"0-90d","f":"1 order","s":"<R$100","n":8630,"p":0.0174,"aov":59.4,"a":117},{"r":"91-180d","f":"1 order","s":"R$250+","n":2162,"p":0.0144,"aov":528.5,"a":17},{"r":"91-180d","f":"1 order","s":"R$100-250","n":5609,"p":0.0144,"aov":154.7,"a":61},{"r":"91-180d","f":"1 order","s":"<R$100","n":7067,"p":0.0144,"aov":60.8,"a":68},{"r":"181d+","f":"1 order","s":"R$250+","n":2842,"p":0.0112,"aov":529.8,"a":18},{"r":"181d+","f":"1 order","s":"R$100-250","n":7917,"p":0.0112,"aov":154.7,"a":77},{"r":"181d+","f":"1 order","s":"<R$100","n":10170,"p":0.0112,"aov":60.0,"a":96},{"r":"181d+","f":"2+ orders","s":"R$250+","n":201,"p":0.0075,"aov":250.9,"a":6},{"r":"181d+","f":"2+ orders","s":"R$100-250","n":253,"p":0.0075,"aov":84.1,"a":4},{"r":"181d+","f":"2+ orders","s":"<R$100","n":72,"p":0.0075,"aov":36.5,"a":0}];
+var D=[[1,2.34],[2,1.37],[3,1.44],[4,0.68],[5,1.12],[6,1.01],[7,0.97],[8,1.19],[9,0.83],[10,0.81]];
+var DRV=[["Orders: 2+",4.19],["Orders: 1",1.09],["Last order 0–90d",1.51],["Last order 91–180d",1.10],["Last order 181d+",0.94],["Review 4–5★",1.22],["Review 1–2★",1.06],["Spend R$250+",1.25],["Spend under R$100",1.10]];
+var CH=[["Email",0.05],["Push",0.02],["WhatsApp",0.4],["SMS",1],["R$10 coupon",10]];
+var OPT={r:["0-90d","91-180d","181d+"],f:["1 order","2+ orders"],s:["<R$100","R$100-250","R$250+"]};
+var LAB={r:{"0-90d":"0–90 days","91-180d":"91–180 days","181d+":"181+ days"},f:{"1 order":"1 order","2+ orders":"2+ orders"},s:{"<R$100":"Under R$100","R$100-250":"R$100–250","R$250+":"R$250+"}};
+var DEF={cost:0.4,up:30,mg:30};
+var F={r:{},f:{},s:{}};
 var $=function(i){return document.getElementById(i)};
 function fmt(n){return Math.round(n).toLocaleString('en-IN')}
-function calc(){var cost=+$('cost').value,up=+$('up').value/100,mg=+$('mg').value/100;$('vc').textContent='R$'+cost.toFixed(2);$('vu').textContent=Math.round(up*100)+'%';$('vm').textContent=Math.round(mg*100)+'%';
- var rows=C.map(function(c){var pc=c.p*up*c.aov*mg-cost;return Object.assign({},c,{pc:pc,be:c.p*up*c.aov*mg,profit:pc*c.n,inc:c.n*c.p*up})}).sort(function(a,b){return b.pc-a.pc});
- var go=rows.filter(function(r){return r.pc>0}),cust=0,inc=0,rev=0,pr=0;go.forEach(function(r){cust+=r.n;inc+=r.inc;rev+=r.inc*r.aov;pr+=r.profit});
- $('k1').textContent=fmt(cust);$('k2').textContent=fmt(inc);$('k3').textContent=fmt(rev);$('k4').textContent=(pr>0?'+':'')+fmt(pr);$('k4').className=pr>0?'pos':'';
+function money(n){var a=Math.abs(n);return (n<0?'−':'')+'R$'+(a>=1e5?(a/1e3).toFixed(0)+'K':a>=1e4?(a/1e3).toFixed(1)+'K':fmt(a))}
+document.querySelectorAll('.chips[data-k]').forEach(function(el){var k=el.dataset.k;OPT[k].forEach(function(v){F[k][v]=true;var b=document.createElement('button');b.type='button';b.textContent=LAB[k][v];b.className='on';b.onclick=function(){F[k][v]=!F[k][v];b.classList.toggle('on',F[k][v]);calc()};el.appendChild(b)})});
+CH.forEach(function(c){var b=document.createElement('button');b.type='button';b.textContent=c[0];b.dataset.v=c[1];b.onclick=function(){$('cost').value=c[1];calc()};$('chan').appendChild(b)});
+var tip=$('tip');function showTip(e,h){tip.innerHTML=h;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+14,innerWidth-250)+'px';tip.style.top=(e.clientY+14)+'px'}function hideTip(){tip.style.opacity=0}
+function calc(){
+ var cost=+$('cost').value,up=+$('up').value/100,mg=+$('mg').value/100;
+ $('vc').textContent='R$'+cost.toFixed(2);$('vu').textContent=Math.round(up*100)+'%';$('vm').textContent=Math.round(mg*100)+'%';
+ document.querySelectorAll('#chan button').forEach(function(b){b.classList.toggle('on',Math.abs(+b.dataset.v-cost)<0.001)});
+ var sel=C.filter(function(c){return F.r[c.r]&&F.f[c.f]&&F.s[c.s]});
+ var rows=sel.map(function(c){var be=c.p*up*c.aov*mg;return Object.assign({},c,{be:be,pc:be-cost,profit:(be-cost)*c.n,inc:c.n*c.p*up})}).sort(function(a,b){return b.pc-a.pc});
+ var N=0,L=0,R=0;rows.forEach(function(r){N+=r.n;L+=r.n*r.p;R+=r.n*r.p*r.aov});
+ var go=rows.filter(function(r){return r.pc>0}),gn=0,gi=0,gr=0,gp=0,gs=0;go.forEach(function(r){gn+=r.n;gi+=r.inc;gr+=r.inc*r.aov;gp+=r.profit;gs+=r.n*cost});
+ $('k0').textContent=fmt(N);$('k0s').textContent=rows.length+' of 18 segments';
+ $('k1').textContent=fmt(L);$('k1s').textContent=(N?(L/N*100).toFixed(1):0)+'% of these customers';
+ $('k2').textContent=money(R);
+ $('k3').textContent=fmt(gn);$('k3s').textContent=(N?Math.round(gn/N*100):0)+'% of these customers';
+ $('k4').textContent=(gp>0?'+':'')+money(gp);$('k4').className=gp>0?'pos':'';$('k4s').textContent=gn?money(gs)+' spent · ~'+fmt(gi)+' extra orders':'no segment pays back';
+ var al=$('alert');
+ if(!rows.length){al.innerHTML='No segments match the filters. <button id="fx">Reset filters</button>';al.classList.add('show');$('fx').onclick=resetF}
+ else if(!go.length){var best=rows[0];al.innerHTML='At <b>R$'+cost.toFixed(2)+'</b> per contact no segment pays back: the best one ('+LAB.r[best.r]+', '+best.f+', '+LAB.s[best.s]+') breaks even at <b>R$'+best.be.toFixed(2)+'</b>. Pick a cheaper channel like email or WhatsApp, or raise the uplift. <button id="fx">Use WhatsApp (R$0.40)</button>';al.classList.add('show');$('fx').onclick=function(){$('cost').value=0.4;calc()}}
+ else al.classList.remove('show');
+ scatter(rows,cost,up,mg);bars(rows);
  var mx=Math.max.apply(null,rows.map(function(r){return Math.abs(r.profit)}))||1;
- $('tb').innerHTML=rows.map(function(r){var w=Math.max(2,Math.abs(r.profit)/mx*100);return '<tr><td>'+r.r+'</td><td>'+r.f+'</td><td>'+r.s+'</td><td class="r">'+fmt(r.n)+'</td><td class="r">'+(r.p*100).toFixed(1)+'%</td><td class="r">'+(r.a/r.n*100).toFixed(1)+'%</td><td class="r">R$'+fmt(r.aov)+'</td><td class="r">R$'+r.be.toFixed(2)+'</td><td style="width:16%"><div class="bar'+(r.profit<0?' n':'')+'" style="width:'+w+'%"></div></td><td><span class="chip '+(r.pc>0?'yes':'no')+'">'+(r.pc>0?'Yes':'No')+'</span></td></tr>'}).join('');
+ $('tb').innerHTML=rows.map(function(r){return '<tr><td>'+LAB.r[r.r]+'</td><td>'+r.f+'</td><td>'+LAB.s[r.s]+'</td><td class="r">'+fmt(r.n)+'</td><td class="r">'+(r.p*100).toFixed(1)+'%</td><td class="r">'+(r.a/r.n*100).toFixed(1)+'%</td><td class="r">R$'+fmt(r.aov)+'</td><td class="r">R$'+r.be.toFixed(2)+'</td><td class="r">'+(r.profit>0?'<b class="p">+'+money(r.profit)+'</b>':'<span class="neg">'+money(r.profit)+'</span>')+'</td><td><span class="chip '+(r.pc>0?'yes':'no')+'">'+(r.pc>0?'Yes':'No')+'</span></td></tr>'}).join('')||'<tr><td colspan="10" style="color:var(--muted)">No segments selected.</td></tr>';
  window.__rows=rows}
-['cost','up','mg'].forEach(function(i){$(i).addEventListener('input',calc)});calc();
-var mxd=Math.max.apply(null,D.map(function(d){return d[2]}));$('dec').innerHTML=D.map(function(d){return '<div><span>'+d[2].toFixed(1)+'%</span><i style="height:'+(d[2]/mxd*120)+'px"></i><span>D'+d[0]+'</span></div>'}).join('');
-$('dl').onclick=function(){var s='recency,orders,spend,customers,score,aov,profit_per_contact,contact\n'+window.__rows.map(function(r){return [r.r,r.f,r.s,r.n,r.p.toFixed(4),r.aov,r.pc.toFixed(2),r.pc>0?'yes':'no'].join(',')}).join('\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download='contact_list.csv';a.click()};
+function scatter(rows,cost,up,mg){
+ var W=560,H=330,l=46,r=28,t=12,b=40,x0=0,x1=600,y0=0,y1=8;
+ function X(v){return l+(v-x0)/(x1-x0)*(W-l-r)}function Y(v){return H-b-(v-y0)/(y1-y0)*(H-t-b)}
+ var s='';[0,2,4,6,8].forEach(function(v){s+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--border)"/><text x="'+(l-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v+'%</text>'});
+ [0,100,200,300,400,500,600].forEach(function(v){s+='<text x="'+X(v)+'" y="'+(H-b+18)+'" text-anchor="middle">R$'+v+'</text>'});
+ s+='<text x="'+((l+W-r)/2)+'" y="'+(H-6)+'" text-anchor="middle">Average order value</text><text transform="translate(12 '+((t+H-b)/2)+') rotate(-90)" text-anchor="middle">Chance of buying again</text>';
+ var k=up*mg,pts=[];if(k>0&&cost>0){for(var v=10;v<=600;v+=5){var y=cost/(k*v)*100;if(y<=y1)pts.push(X(v).toFixed(1)+','+Y(y).toFixed(1))}}
+ if(pts.length>1)s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="var(--fg)" stroke-dasharray="4 4" opacity=".55"/>';
+ var mx=Math.max.apply(null,C.map(function(c){return c.n}));
+ rows.slice().sort(function(a,b){return b.n-a.n}).forEach(function(c,i){var rad=5+Math.sqrt(c.n/mx)*22;var ok=c.pc>0;s+='<circle class="bub" data-i="'+rows.indexOf(c)+'" cx="'+X(c.aov)+'" cy="'+Y(c.p*100)+'" r="'+rad.toFixed(1)+'" fill="'+(ok?'var(--blue)':'var(--dot)')+'" fill-opacity="'+(ok?.75:.55)+'" stroke="var(--surface)" stroke-width="1.5"/>'});
+ $('sc').innerHTML=s;
+ $('sc').querySelectorAll('.bub').forEach(function(el){var c=rows[+el.dataset.i];el.onmousemove=function(e){showTip(e,'<b>'+LAB.r[c.r]+' · '+c.f+' · '+LAB.s[c.s]+'</b><br>'+fmt(c.n)+' customers · score '+(c.p*100).toFixed(1)+'%<br>AOV R$'+fmt(c.aov)+' · break-even R$'+c.be.toFixed(2)+'<br>'+(c.pc>0?'Profit +'+money(c.profit):'Loses '+money(-c.profit)))};el.onmouseleave=hideTip})}
+function bars(rows){
+ var m=Math.max.apply(null,DRV.map(function(d){return d[1]}));
+ $('drv').innerHTML=DRV.map(function(d){return '<div class="hb"><span>'+d[0]+'</span><div class="t"><i style="width:'+(d[1]/m*100)+'%"></i></div><b>'+d[1].toFixed(2)+'%</b></div>'}).join('');
+ var by={};OPT.r.forEach(function(k){by[k]=0});rows.forEach(function(r){by[r.r]+=r.n*r.p*r.aov});var mm=Math.max.apply(null,OPT.r.map(function(k){return by[k]}))||1;
+ $('rev').innerHTML=OPT.r.map(function(k){return '<div class="hb"><span>'+LAB.r[k]+'</span><div class="t"><i style="width:'+(by[k]/mm*100)+'%"></i></div><b>'+money(by[k])+'</b></div>'}).join('')}
+function resetF(){Object.keys(F).forEach(function(k){Object.keys(F[k]).forEach(function(v){F[k][v]=true})});document.querySelectorAll('.chips[data-k] button').forEach(function(b){b.classList.add('on')});calc()}
+$('reset').onclick=function(){$('cost').value=DEF.cost;$('up').value=DEF.up;$('mg').value=DEF.mg;resetF()};
+['cost','up','mg'].forEach(function(i){$(i).addEventListener('input',calc)});
+window.addEventListener('pageshow',function(){calc()});calc();
+var mxd=Math.max.apply(null,D.map(function(d){return d[1]}));$('dec').innerHTML=D.map(function(d){return '<div><span>'+d[1].toFixed(1)+'%</span><i style="height:'+(d[1]/mxd*110)+'px"></i><span>D'+d[0]+'</span></div>'}).join('');
+$('dl').onclick=function(){var s='last_order,orders,spend,customers,score,aov,break_even,profit_per_contact,contact\n'+window.__rows.map(function(r){return [r.r,r.f,r.s,r.n,r.p.toFixed(4),r.aov,r.be.toFixed(2),r.pc.toFixed(2),r.pc>0?'yes':'no'].join(',')}).join('\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download='contact_list.csv';a.click()};
 var tb=$('theme');function ic(){tb.textContent=document.documentElement.dataset.theme==='light'?'☾':'☀'}ic();tb.onclick=function(){var r=document.documentElement;r.dataset.theme=r.dataset.theme==='light'?'dark':'light';ic();try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}};
 </script></body></html>
